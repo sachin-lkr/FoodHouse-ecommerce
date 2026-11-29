@@ -1,13 +1,13 @@
 import { FaHeart } from "react-icons/fa";
 import { IoStar } from "react-icons/io5";
-import { useDispatch } from "react-redux";
-import { addItem } from "../Redux/slice";
-import { AddWishlist } from "../Redux/wishlistSlice";
+import { useWishlist } from "../hooks/useWishlist.js";
+import { useCart } from "../hooks/useCart.js";
 import showToast from "../utils/showToast";
-import { useState } from "react";
+
 
 function Card({ product }) {
-  const [liked, setLiked] = useState(false);
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const { addToCart } = useCart();
   if (!product) return null;
   const price = Number(product.price) || 0;
   const discount = product.discountPercent ?? 0;
@@ -16,32 +16,28 @@ function Card({ product }) {
   const description = product.description ?? "Fresh quality product.";
   const finalPrice = price - (price * discount) / 100;
   const inStock = stock > 0;
-  let dispatch = useDispatch();
+  const liked = isInWishlist(product._id);
 //  handleWishlist
   const handleWishlist = () => {
-    setLiked(!liked);
-    dispatch(
-      AddWishlist({
-        _id: product._id,
-        name: product.name,
-        image: product.image,
-        price: finalPrice,
-      }),
-    );
-    showToast(`${product.name} Added to Wishlist`);
+    const added = toggleWishlist({
+      _id: product._id,
+      name: product.name,
+      image: product.image,
+      price: finalPrice,
+    });
   };
-  const handelAddToCart=() => {
-          dispatch(
-            addItem({
-              _id: product._id,
-              name: product.name,
-              image: product.image,
-              price: finalPrice,
-              qty: 1,
-            }),
-          );
-          showToast(`${product.name} Added to Cart`);;
-        }
+  const handelAddToCart = () => {
+    addToCart({
+      productId: product._id,
+      _id: product._id,
+      name: product.name,
+      image: product.image,
+      price: finalPrice,
+      quantity: 1,
+      qty: 1,
+    });
+    showToast(`${product.name} Added to Cart`);
+  };
 
   return (
     <div className="bg-gray-100 rounded-2xl shadow-md hover:shadow-xl transition duration-300 p-4 relative group">

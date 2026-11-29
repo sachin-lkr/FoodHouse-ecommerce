@@ -1,22 +1,26 @@
-import { useDispatch } from "react-redux";
-import { RemoveWishlist } from "../Redux/wishlistSlice.js";
-import { addItem } from "../Redux/slice";
 import showToast from "../utils/showToast.js"
+import { useWishlist } from "../hooks/useWishlist.js";
+import { useCart } from "../hooks/useCart.js";
 function WishlistCart({ item }) {
   const { _id, name, image,price} = item;
-  let dispatch = useDispatch();
-
-  const handleAddToCart = () => {
-    dispatch(
-      addItem({
-        _id: _id,
-        name,
-        image,
-        price: Number(price) || 0,
-        qty: 1,
-      })
-    );
-    showToast("item Added to cart")
+  const { removeFromWishlist } = useWishlist();
+  const { handleAddToCart } = useCart();
+ if (!item) return null;
+  const handleAddToCarts = async () => {
+    await handleAddToCart({
+      productId: _id,
+      _id,
+      name,
+      image,
+      price: Number(price) || 0,
+      quantity: 1,
+      qty: 1,
+    });
+    showToast(`${name} Added to Cart`);
+    removeFromWishlist(_id);
+  };
+  const handleRemove = () => {
+    removeFromWishlist(_id);
   };
   return (
     <div
@@ -34,7 +38,7 @@ function WishlistCart({ item }) {
           <div className="flex justify-between w-full gap-2  ">
             <button
               type="button"
-              onClick={handleAddToCart}
+              onClick={handleAddToCarts}
               className="text-white bg-orange-500 py-1  px-2 rounded-2xl cursor-pointer"
             >
               Add to Cart
@@ -42,7 +46,7 @@ function WishlistCart({ item }) {
 
             <button
               className="text-white bg-orange-500 py-1 px-2 rounded-2xl cursor-pointer"
-              onClick={() => dispatch(RemoveWishlist(_id))}
+              onClick={handleRemove}
             >
               Remove
             </button>

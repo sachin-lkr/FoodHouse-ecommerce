@@ -29,10 +29,12 @@ export async function addToCartApi({ productId, quantity = 1 }) {
 export async function updateCartQuantityApi({ productId, quantity }) {
   console.log("update qunity",productId,quantity)
   try {
+    console.log("cartapi respone")
     const response = await api.put("/cart/update", {
       productId,
       quantity: Number(quantity),
     });
+    console.log("cartapi respone1",response)
     return response.data;
   } catch (err) {
     console.log("updateCartQuantity error:", err.response?.data || err.message);

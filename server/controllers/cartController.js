@@ -145,10 +145,9 @@ export const updateCartQuantity = async (req, res) => {
     }
     console.log("Payload productId:", productId, "DB products:", cart.products);
     // Find product in cart
-    const cartItem = cart.products.find(
-      (item) => item.product.toString() === productId
-    );
-
+const cartItem = cart.products.find(
+  (item) => item.product.toString() === productId
+);
     if (!cartItem) {
       return res.status(404).json({
         success: false,
@@ -157,7 +156,7 @@ export const updateCartQuantity = async (req, res) => {
     }
 
     
-    const product = await Product.findById(productId);
+    const product = await Product.findById(cartItem.product);
 
     if (!product) {
       return res.status(404).json({
@@ -226,8 +225,10 @@ export const removeFromCart = async (req, res) => {
 
     // Check product exists in cart
     const productExists = cart.products.some(
-      (item) => item.product.toString() === productId
-    );
+  (item) =>
+    item.product.toString() === productId ||
+    item._id.toString() === productId
+);
 
     if (!productExists) {
       return res.status(404).json({
@@ -238,7 +239,7 @@ export const removeFromCart = async (req, res) => {
 
     // Remove  product 
     cart.products = cart.products.filter(
-      (item) => item.product.toString() !== productId
+      (item) => item.product.toString() !== productId 
     );
 
     await cart.save();
