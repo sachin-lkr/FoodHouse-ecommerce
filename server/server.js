@@ -7,6 +7,7 @@ import authRoutes from "./routes/authRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import testimonialRoutes from "./routes/testimonialRoutes.js"
 
 dotenv.config();
 
@@ -58,6 +59,9 @@ app.use("/api/v1/cart", cartRoutes);
 
 //Order Routes
 app.use("/api/v1/order", orderRoutes);
+
+//Testimonial Routes
+app.use("/api/v1/testimonials", testimonialRoutes);
 
 // Start server after database connection
 const startServer = async () => {
